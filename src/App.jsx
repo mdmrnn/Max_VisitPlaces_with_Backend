@@ -7,36 +7,19 @@ import DeleteConfirmation from "./components/DeleteConfirmation.jsx";
 import logoImg from "./assets/logo.png";
 import AvailablePlaces from "./components/AvailablePlaces.jsx";
 import { getUserPlaces, updateUserPlaces } from "./http.js";
-
+import { useFetch } from "./Hooks/useFetch.js";
 function App() {
   const selectedPlace = useRef();
-
-  const [userPlaces, setUserPlaces] = useState([]);
-  const [isFetching, setIsFetching] = useState(false);
-  const [error, setError] = useState();
 
   const [errorUpdateUserPlaces, setErrorUpdateUserPlaces] = useState();
   const [modalIsOpen, setModalIsOpen] = useState(false);
 
-  useEffect(() => {
-    async function getPlaces() {
-      setIsFetching(true);
-      try {
-        const places = await getUserPlaces();
-        setUserPlaces(places);
-      } catch (err) {
-        setError({
-          message:
-            err.message ||
-            "Could not fetch user places, please try again later.",
-        });
-      } finally {
-        setIsFetching(false);
-      }
-    }
-
-    getPlaces();
-  }, []);
+  const {
+    data: userPlaces,
+    setData: setUserPlaces,
+    isFetching,
+    error,
+  } = useFetch(getUserPlaces, []);
 
   function handleStartRemovePlace(place) {
     setModalIsOpen(true);
@@ -130,7 +113,7 @@ function App() {
           <Places
             title="I'd like to visit ..."
             fallbackText="Select the places you would like to visit below."
-            // isFetching={isFetching}
+            isFetching={isFetching}
             places={userPlaces}
             onSelectPlace={handleStartRemovePlace}
           />
